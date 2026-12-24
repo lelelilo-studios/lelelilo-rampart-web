@@ -1,3 +1,167 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Lelelilo Rampart</title>
-<style>html,body{height:100%;margin:0}body{display:grid;place-content:center;gap:12px;text-align:center;background:#14110e;color:#efe6d6;font:18px system-ui,sans-serif}p{margin:0;opacity:.7}</style></head>
-<body><h1>Lelelilo Rampart</h1><p>They want the strawberries.</p><p>Still being sewn. Coming soon.</p></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#15100b">
+<meta name="description" content="Lelelilo Rampart: They want the strawberries.">
+<meta name="author" content="lelelilo.com">
+<title>Lelelilo Rampart</title>
+<meta name="game-orientation" content="portrait">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Rampart">
+<link rel="license" href="credits.txt">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="favicon.png" type="image/png">
+<meta property="og:title" content="Lelelilo Rampart">
+<meta property="og:description" content="They want the strawberries.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="og.jpg">
+<link rel="preload" as="image" href="loading.webp">
+<link rel="preload" as="image" href="title.webp">
+<style>
+  :root { --earth: #15100b; --cream: #f5ecd8; --faint: #b9a98c; --berry: #d9352b; --gold: #ffdba8; }
+  html, body { margin: 0; height: 100%; background: var(--earth); color: var(--cream); overflow: hidden; overscroll-behavior: none; }
+  body { font: 500 16px ui-serif, 'Iowan Old Style', Georgia, 'Noto Serif', serif; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+  canvas#lelelilo { position: fixed; inset: 0; width: 100vw; height: 100dvh; display: block; touch-action: none; outline: none; }
+  #edges { position: fixed; visibility: hidden; pointer-events: none; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+  .screen { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; box-sizing: border-box;
+    padding: max(24px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+    background: var(--earth); text-align: center; transition: opacity .7s ease; z-index: 2; }
+  #loading { justify-content: flex-start; background: var(--earth) url(loading.webp) center / cover no-repeat; }
+  @media (min-aspect-ratio: 31/50) { #loading { background-size: auto 100%; } }
+  .screen.gone { opacity: 0; pointer-events: none; visibility: hidden; transition: opacity .7s ease, visibility 0s .7s; }
+  .screen.hidden { display: none; }
+  .title { --u: min(10.118vw, 4.915dvh); position: absolute; left: 50%; width: calc(8.804 * var(--u)); height: auto; transform: translateX(-50%);
+    top: calc(env(safe-area-inset-top) + min(6.667vw, 3.514dvh) - 3.401 * var(--u)); filter: brightness(.72); }
+  h1 { margin: 0; font-size: clamp(22px, 5vw, 30px); font-weight: 700; }
+  p { margin: 0; max-width: 32em; line-height: 1.5; color: var(--faint); user-select: text; -webkit-user-select: text; }
+  .bar { position: absolute; bottom: calc(env(safe-area-inset-bottom) + 12dvh); width: min(260px, 62vw); height: 4px; background: rgb(245 236 216 / .16); border-radius: 2px; }
+  .bar i { display: block; position: relative; height: 100%; width: 0; background: linear-gradient(90deg, #5b7a2a, #9db648); border-radius: 2px; transition: width .25s ease; }
+  .bar i::after { content: ''; position: absolute; right: -11px; top: -10px; width: 22px; height: 24px; background: no-repeat center / contain
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 24'%3E%3Cpath fill='%23d9352b' d='M11 23C6 20 1 14 2 9c1-4 6-4 9-3 3-1 8-1 9 3 1 5-4 11-9 14z'/%3E%3Cpath fill='%237d9a35' d='M11 8 6 9l1-3-4-2 5-1 1-3h4l1 3 5 1-4 2 1 3z'/%3E%3Cg fill='%23ffd98a'%3E%3Ccircle cx='7' cy='12' r='.8'/%3E%3Ccircle cx='11' cy='14' r='.8'/%3E%3Ccircle cx='15' cy='12' r='.8'/%3E%3Ccircle cx='9' cy='17' r='.8'/%3E%3Ccircle cx='13' cy='17.500' r='.8'/%3E%3C/g%3E%3C/svg%3E"); }
+  .status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .browsers { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; max-width: 30em; }
+  .browsers a { color: var(--earth); background: var(--cream); text-decoration: none; padding: 15px 20px; border-radius: 9px; font-weight: 700; }
+  .err { font: 500 13px ui-monospace, monospace; color: #ff9a86; white-space: pre-wrap; max-width: min(90vw, 900px); max-height: 40vh; overflow: auto; text-align: left; padding: 12px 14px; border: 1.5px dashed var(--berry); user-select: text; -webkit-user-select: text; }
+  .help { max-width: 32em; text-align: left; padding: 12px 16px; border: 1.5px dashed var(--faint); font-size: 14px; line-height: 1.5; }
+  .help.hidden { display: none; }
+  .help ol { margin: 6px 0 0; padding-left: 20px; }
+  code { font: 600 13px ui-monospace, monospace; }
+  #fullscreen-note { position: fixed; left: 50%; bottom: max(20px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 3; padding: 12px 18px;
+    border-radius: 999px; background: rgb(0 0 0 / .72); color: #fff; font-size: 14px; white-space: nowrap; }
+  .studio { position: absolute; bottom: max(14px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); padding: 14px 16px;
+    font-size: 14px; font-weight: 700; letter-spacing: .04em; color: var(--faint); text-decoration: none; }
+  .studio span { color: var(--gold); }
+  .studio:hover { text-decoration: underline; }
+  @media (prefers-reduced-motion: reduce) { .screen, .screen.gone, .bar i { transition: none; } }
+</style>
+</head>
+<body>
+<div id="edges"></div>
+<canvas id="lelelilo" tabindex="0" aria-label="Lelelilo Rampart"></canvas>
+<div class="screen" id="loading" role="status" aria-live="polite">
+  <img class="title" src="title.webp" alt="Lelelilo Rampart: They want the strawberries." width="720" height="786">
+  <div class="bar"><i id="bar"></i></div>
+  <div class="status" id="status">Loading…</div>
+  <a class="studio" href="https://lelelilo.com/?ref=lelelilo-rampart" target="_blank" rel="noopener">lelelilo<span>.com</span></a>
+</div>
+<div class="screen hidden" id="unsupported">
+  <h1>This browser can't open the game</h1>
+  <p>Lelelilo Rampart needs <b>WebGPU</b>, which this browser doesn't offer yet. It works in these:</p>
+  <div class="browsers">
+    <a href="https://www.google.com/chrome/" rel="noopener">Chrome · desktop &amp; Android</a>
+    <a href="https://www.microsoft.com/edge" rel="noopener">Edge</a>
+    <a href="https://www.apple.com/safari/" rel="noopener">Safari 26+ · Mac, iPhone, iPad</a>
+  </div>
+  <div class="help hidden" id="linux-help"></div>
+  <p id="why" style="font-size:13px"></p>
+  <a class="studio" href="https://lelelilo.com/?ref=lelelilo-rampart" target="_blank" rel="noopener">lelelilo<span>.com</span></a>
+</div>
+<div class="screen hidden" id="failed">
+  <h1>The game could not start</h1>
+  <p>Something went wrong while starting the game. Starting it again usually helps.</p>
+  <div class="browsers"><a href="." id="again">Try again</a></div>
+  <div class="err" id="errtext"></div>
+  <a class="studio" href="https://lelelilo.com/?ref=lelelilo-rampart" target="_blank" rel="noopener">lelelilo<span>.com</span></a>
+</div>
+<script type="module" src="mobile.js?v=69c32fb"></script>
+<script type="module">
+  const BUILD = '69c32fb';
+  window.__lelelilo_build = BUILD;
+  const $ = id => document.getElementById(id);
+  const show = id => { for (const s of ['loading', 'unsupported', 'failed']) $(s).classList.toggle('hidden', s !== id); };
+  const setProgress = k => { $('bar').style.width = `${Math.max(0, Math.min(1, k)) * 100}%`; };
+  const fail = e => { console.error(e); $('errtext').textContent = String(e && e.message || e); show('failed'); };
+  $('again').addEventListener('click', e => { e.preventDefault(); location.reload(); });
+  const LINUX = /Linux/.test(navigator.userAgent) && !/Android/.test(navigator.userAgent);
+  const linuxHelp = () => `<b>On Linux</b>, WebGPU is still switched off by default. In Chrome, Chromium, Brave or Edge:
+    <ol><li>Open <code>chrome://flags</code> and set <b>Unsafe WebGPU Support</b> to Enabled,</li>
+    <li><b>Vulkan</b> to Enabled,</li><li><b>Preferred Ozone platform</b> to X11,</li><li>then relaunch the browser.</li></ol>`;
+  async function hasWebGPU() {
+    if (!navigator.gpu) return 'This browser has no WebGPU.';
+    try { const a = await navigator.gpu.requestAdapter(); return a ? null : 'WebGPU is present but found no usable graphics adapter.'; }
+    catch (e) { return 'WebGPU could not start: ' + e.message; }
+  }
+  const PACKS = [['core',8559561],['more',6261709],['garden02',443821],['garden03',432869],['garden04',432225],['garden05',443076],['garden06',427835],['garden07',408215],['garden08',414476],['garden09',416100],['garden10',425412],['garden11',419715],['garden12',407867],['garden13',438179],['garden14',433477],['garden15',426005],['garden16',431191],['garden17',424980],['garden18',436862],['garden19',432582],['garden20',426077],['garden21',416963],['garden22',426672],['garden23',419364],['garden24',427327],['garden25',432874],['garden26',435862],['garden27',435529],['garden28',427120],['garden29',430167],['garden30',428821]], SIZE = 1189030;
+  const need = SIZE + PACKS[0][1];
+  let got = 0;
+  async function fetched(url, size, watched) {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`Could not download the game (${res.status})`);
+    if (!watched || !res.body) return new Uint8Array(await res.arrayBuffer());
+    const all = new Uint8Array(size), reader = res.body.getReader();
+    let at = 0;
+    for (;;) {
+      const { done, value } = await reader.read(); if (done) break;
+      all.set(value, at); at += value.length; got += value.length;
+      setProgress(got / need * 0.94);
+    }
+    if (at !== size) throw new Error('The download was cut short');
+    return all;
+  }
+  const patient = async (url, size, watched) => {
+    for (let n = 0; ; n++) {
+      const before = got;
+      try { return await fetched(url, size, watched); }
+      catch (e) { got = before; if (watched && n >= 3) throw e; await new Promise(r => setTimeout(r, Math.min(30000, 800 * 2 ** n))); }
+    }
+  };
+  const pack = ([name, size], watched) => patient(`./packs/${name}.pak?v=${BUILD}`, size, watched);
+  (async () => {
+    const why = await hasWebGPU();
+    if (why) {
+      $('why').textContent = why;
+      if (LINUX) { $('linux-help').innerHTML = linuxHelp(); $('linux-help').classList.remove('hidden'); }
+      show('unsupported'); return;
+    }
+    try {
+      let lost = false;
+      addEventListener('lelelilo-error', e => { if (!lost) fail(e.detail); });
+      addEventListener('lelelilo-lost', () => {
+        lost = true;
+        let last = 0; try { last = +sessionStorage.getItem('lost') || 0; sessionStorage.setItem('lost', Date.now()); } catch {  }
+        if (Date.now() - last < 20000) { lost = false; fail('The graphics were taken away twice in a row'); return; }
+        const again = () => { if (!document.hidden) location.reload(); };
+        again(); document.addEventListener('visibilitychange', again);
+      });
+      const ready = new Promise(r => addEventListener('lelelilo-ready', r, { once: true }));
+      const [game, wasm, core] = await Promise.all([import(`./pkg/rampart.js?v=${BUILD}`), patient(`./pkg/rampart_bg.wasm?v=${BUILD}`, SIZE, true), pack(PACKS[0], true)]);
+      await game.default({ module_or_path: wasm.buffer });
+      const rest = PACKS.slice(1);
+      game.feed(core, rest.length > 0);
+      if (new URLSearchParams(location.search).has('probe')) window.__lelelilo_probe = () => JSON.parse(game.probe() || 'null');
+      game.begin();
+      await ready;
+      setProgress(1);
+      setTimeout(() => $('loading').classList.add('gone'), 120);
+      $('lelelilo').focus({ preventScroll: true });
+      for (let i = 0; i < rest.length; i++) game.feed(await pack(rest[i], false), i + 1 < rest.length);
+    } catch (e) { fail(e); }
+  })();
+</script>
+</body>
+</html>
